@@ -253,9 +253,6 @@ static int swap_window(GSwap *s) {
         }
     }
     FP_IN; VkResult r = real_vkCreateSwapchainKHR(s->dev, &ci, NULL, &s->real); FP_OUT;
-    // Android's WSI may give more images than minImageCount, and they are kept: the compositor may hold the last two shown frames, where the Switch's display holds one.
-    // Trimmed to the guest's three, no image was free after a present and every acquire waited for a release: a game paced on the vsync event missed its tick
-    // (Kingdom Hearts II, 30 fps and half speed, #3418). The guest never sees them: it gets exactly its own images, in turn
     uint32_t n = 0;
     if (r == VK_SUCCESS) real_vkGetSwapchainImagesKHR(s->dev, s->real, &n, NULL);
     if (r == VK_SUCCESS && (!n || n > RMAX)) { VRED("guest swapchain: %u Android images (1 to %u are supported)", n, (unsigned)RMAX); r = VK_ERROR_INITIALIZATION_FAILED; }
